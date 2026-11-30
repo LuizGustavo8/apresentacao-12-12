@@ -1,0 +1,24 @@
+ARQUIVO ĜEŠTUG · imagens
+
+As imagens desta pasta são cópias tratadas das fotos originais (os originais não foram alterados).
+Para trocar uma imagem, substitua o arquivo mantendo o mesmo nome.
+
+Ainda sem imagem (slide 8A, proporção 4:3). Salve aqui com estes nomes:
+  08a-e1-nuremberg-1561.jpg      xilogravura
+  08a-e2-basileia-1566.jpg       xilogravura
+  08a-e3-europa-1944.jpg         foto de pilotos e caças, os foo fighters
+  08a-e4-colares-1977.jpg
+  08a-e5-hessdalen.jpg
+  08a-d1-escandinavia.jpg        ilustração antiga da mara
+  08a-d2-terra-nova.jpg          relatos da Old Hag (Terra Nova, Canadá)
+  08a-d3-japao.jpg               ilustração do kanashibari
+  08a-d4-minas-gerais.jpg        ilustração da Pisadeira
+  08a-d5-eua-anos-1980.jpg       esboço de testemunha de abdução no quarto
+
+Revisão 29/11: as imagens acima agora aparecem em dois slides separados.
+  08a-e*.jpg  → slide 08, Esferas de luz
+  08a-d*.jpg  → slide 09, A presença no peito
+A legenda do 08a-e4 (Colares) passou a ser "Operação Prato, relatório da FAB" e a do 08a-e5 (Hessdalen), "registro instrumental do Projeto Hessdalen".
+O Pesadelo saiu da pilha e virou a prancha do slide 09 (assets/09-pesadelo.jpg).
+Para melhorar a nitidez, troque esse arquivo por uma versão em alta resolução da mesma pintura, mantendo o nome.
+O enquadramento não muda se a nova imagem tiver a mesma proporção do arquivo atual (1000 x 1136), com o topo da pintura cortado no mesmo ponto.
