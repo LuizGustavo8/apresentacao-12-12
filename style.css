@@ -642,11 +642,11 @@ ul{list-style:none}
 /* 13 · Šag: o logo treme e a tela vira, por dois segundos, o terminal do laboratório */
 .gl-term{position:absolute;inset:0;z-index:20;display:none;background:#020304;overflow:hidden}
 .gl-term::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.35) 2px 4px)}
-.gl-term pre{position:absolute;left:150px;top:290px;margin:0;font:400 27px/1.75 var(--mono);letter-spacing:.04em;color:var(--term);text-shadow:0 0 6px rgba(61,242,208,.6),0 0 22px rgba(61,242,208,.22);white-space:pre}
+.gl-term pre{position:absolute;left:150px;top:250px;margin:0;font:400 27px/1.75 var(--mono);letter-spacing:.04em;color:var(--term);text-shadow:0 0 6px rgba(61,242,208,.6),0 0 22px rgba(61,242,208,.22);white-space:pre}
 .gl-term i{display:block;font-style:normal;opacity:0}
 .gl-term b{font-weight:400;animation:curBlink .5s steps(1) infinite}
 @keyframes curBlink{50%{opacity:0}}
-.ssag.gl-termon .gl-term{display:block;animation:termFlick 2.7s steps(1) both}
+
 .ssag.gl-termon .gl-term i{animation:termLine .01s linear both;animation-delay:calc(120ms + var(--l)*240ms)}
 @keyframes termLine{to{opacity:1}}
 @keyframes termFlick{0%{opacity:0}3%{opacity:1}5%{opacity:.25}8%{opacity:1}93%{opacity:1}95%{opacity:.2}97%{opacity:1}100%{opacity:1}}
@@ -689,3 +689,140 @@ ul{list-style:none}
 .s12 .due.gl-jit span,.s12 .due.gl-jit b{animation:dueJit .14s steps(1) both}
 @keyframes dueJit{0%{translate:-16px 0;clip-path:inset(0 0 50% 0)}35%{translate:12px 0;clip-path:inset(46% 0 0 0)}70%{translate:-5px 0;clip-path:inset(20% 0 30% 0)}100%{translate:0 0;clip-path:none}}
 .s12 .due.gl-timer b small{display:block;margin-bottom:16px;font:400 34px/1 var(--mono);letter-spacing:.06em}
+
+
+/* ---------- revisão 18 · assinaturas do futuro (06/12) ---------- */
+/* impressão falha / Inseto: o mesmo rosto, deslocado, por cima de si mesmo */
+.gl-pdup{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;font-style:normal;
+  background-image:inherit;background-size:cover;background-position:calc(50% + 6px) calc(50% - 10px);background-repeat:no-repeat}
+.gl-pdup.on{animation:dupFlickP .56s steps(1) both}
+@keyframes dupFlickP{0%{opacity:.5}16%{opacity:0}26%{opacity:.6}64%{opacity:.55}70%{opacity:0}78%{opacity:.4}86%,100%{opacity:0}}
+.recon .gl-dup{opacity:0}
+.s08d.gl-dupon .gl-dup{animation:dupFlick .62s steps(1) both}
+@keyframes dupFlick{0%{opacity:.8}16%{opacity:0}26%{opacity:.9}64%{opacity:.85}70%{opacity:0}78%{opacity:.6}86%,100%{opacity:0}}
+
+/* a IA: olho ciano dentro de um triângulo, pousa, pisca, percorre e some */
+.ia-eye{position:absolute;z-index:30;left:1828px;top:40px;width:28px;height:24px;opacity:0;pointer-events:none;
+  filter:drop-shadow(0 0 4px rgba(63,208,212,.55))}
+.ia-eye svg{display:block;width:100%;height:100%;overflow:visible}
+.ia-eye .tri,.ia-eye .alm,.ia-eye .iris{fill:none;stroke:#3fd0d4;stroke-width:1.7;stroke-linejoin:round}
+.ia-eye .dot{fill:#3fd0d4}
+.ia-eye .lid{transform-box:fill-box;transform-origin:50% 50%}
+.ia-eye.on{animation:eyeLife 7.6s linear both}
+.ia-eye.on .lid{animation:eyeBlink 7.6s linear both}
+.ia-eye.on .pup{animation:eyeLook 7.6s ease-in-out both}
+@keyframes eyeLife{0%{opacity:0}16%{opacity:.82}74%{opacity:.82}100%{opacity:0}}
+@keyframes eyeBlink{0%,22%{transform:scaleY(1)}23.2%{transform:scaleY(.06)}24.6%{transform:scaleY(1)}
+  55%{transform:scaleY(1)}56.2%{transform:scaleY(.06)}57.2%{transform:scaleY(1)}58.4%{transform:scaleY(.08)}59.8%,100%{transform:scaleY(1)}}
+@keyframes eyeLook{0%,30%{transform:none}38%,50%{transform:translateX(-3.2px)}62%,70%{transform:translate(-1.5px,.8px)}80%,100%{transform:none}}
+
+/* 12 · clínico: a base dos cards aparece com eles */
+.s10 .foot.fc{opacity:0}
+.s10.st4 .fb{opacity:0;transition:opacity .4s ease}
+.s10.st4 .fc{opacity:1;transition:opacity 1.2s ease 1.4s}
+
+/* 11 · química: no último passo as roupas ficam no dobro do tamanho, a molécula recua para a direita */
+.s09.st5 .lab{transform:none;opacity:1}
+.s09 .mol{transform-origin:0 0;transition:opacity .4s,transform 1.5s var(--io)}
+.s09.st5 .ev-row{transform:translate(0,-40px) scale(.6)}
+.s09.st5 .mol{transform:translate(170px,-96px) scale(.6);transition:opacity .6s,transform 1.5s var(--io)}
+
+
+/* ---------- revisão 19 · 06/12, segunda rodada ---------- */
+/* 02 · Ciclope: a esfera entra cortada pela borda de cima (cerca de 40% fora), foto um pouco mais próxima */
+.s02 .plate-in{background-size:110% auto!important;background-position:50% -168px!important;transform-origin:50% 0!important}
+
+/* estrangeiro: a esfera acende por um instante; o que está atrás aparece de leve, invertido */
+.gl-orb{position:absolute;z-index:3;border-radius:50%;pointer-events:none}
+.gl-orb b,.gl-orb i{position:absolute;inset:0;border-radius:50%}
+.gl-orb b{backdrop-filter:brightness(1)}
+.gl-orb i{opacity:0;background-repeat:no-repeat;transform:rotate(180deg);mix-blend-mode:screen;filter:grayscale(1) brightness(1.35)}
+.gl-orb.on b{animation:orbLit 1.05s ease-out both}
+.gl-orb.on i{animation:orbLens 1.05s ease-out both}
+@keyframes orbLit{0%{backdrop-filter:brightness(1);box-shadow:0 0 0 0 rgba(235,240,255,0)}
+  14%{backdrop-filter:brightness(3.4) contrast(1.25);box-shadow:0 0 46px 6px rgba(235,240,255,.07)}
+  22%{backdrop-filter:brightness(2.2) contrast(1.1);box-shadow:0 0 30px 2px rgba(235,240,255,.04)}
+  32%{backdrop-filter:brightness(3) contrast(1.2);box-shadow:0 0 40px 4px rgba(235,240,255,.06)}
+  100%{backdrop-filter:brightness(1);box-shadow:0 0 0 0 rgba(235,240,255,0)}}
+@keyframes orbLens{0%{opacity:0}16%{opacity:.3}24%{opacity:.14}32%{opacity:.26}100%{opacity:0}}
+
+/* 09 · prancha das esferas: a gravura inteira fica à meia-luz e cada relato acende a sua parte */
+.s08e .pe-base{opacity:.07;transition:opacity 1.6s ease .4s}
+.s08e.st1 .pe-base{opacity:.3}
+.s08e.st5 .pe-base{opacity:0}
+.s08e .pe-full{opacity:0}
+.s08e.st5 .pe-full{opacity:.84;transition:opacity 2s ease .5s}
+.s08e .pe-light,.s08e .pe-beam,.s08e .pe-refl{opacity:0;transition:opacity .4s}
+.s08e.st2 .pe-light{animation:peLight 2.2s steps(1,end) .9s both}
+@keyframes peLight{0%{opacity:0}6%{opacity:.8}10%{opacity:.2}16%{opacity:1}22%{opacity:.6}30%,100%{opacity:1}}
+.s08e.st4 .pe-beam{animation:peBeamOn 2s ease .9s both,peBeamBreath 4.2s ease-in-out 3s infinite}
+@keyframes peBeamOn{0%{opacity:0}30%{opacity:0}38%{opacity:.8}42%{opacity:.15}50%{opacity:.95}100%{opacity:.9}}
+@keyframes peBeamBreath{0%,100%{opacity:.9}50%{opacity:.7}}
+.s08e.st6 .pe-refl{opacity:1;transition:opacity 2.6s ease .9s}
+
+/* híbridos: a nave sobe atravessando o céu da gravura, em ciano */
+.recon .gl-ship{opacity:0;transform:translate(-170px,380px) rotate(-17deg)}
+.s08e.gl-shipon .gl-ship{animation:shipGo 1.9s cubic-bezier(.45,0,.85,.55) both}
+@keyframes shipGo{0%{opacity:0;transform:translate(-170px,380px) rotate(-17deg)}7%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translate(1000px,24px) rotate(-17deg)}}
+
+/* 13 · Šag: depois do nome, a tela vira o monitor do laboratório; 9999 pisca, a IA retoma o protocolo */
+.gl-term{background:#000 url("assets/13-terminal.jpg") center/cover no-repeat}
+.gl-term::after{display:none}
+.ssag.gl-termon .gl-term{display:block;animation:termOn .5s steps(1) both}
+@keyframes termOn{0%{opacity:0}10%{opacity:1}18%{opacity:.25}30%,100%{opacity:1}}
+.tl-screen{position:absolute;left:360px;top:288px;width:1220px;height:496px;overflow:hidden}
+.tl-screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.3) 2px 4px)}
+.tl-big{position:absolute;inset:0;display:grid;place-items:center;font:300 250px/1 var(--mono);letter-spacing:.06em;color:#3fd0d4;
+  text-shadow:0 0 18px rgba(63,208,212,.6),0 0 60px rgba(63,208,212,.2);opacity:0}
+.gl-term.blink .tl-big{animation:bigBlink .45s steps(1) both}
+.gl-term.logon .tl-big{display:none}
+@keyframes bigBlink{0%{opacity:1}16%{opacity:0}26%{opacity:1}44%{opacity:0}54%{opacity:1}74%{opacity:0}84%{opacity:1}100%{opacity:0}}
+.tl-log{position:absolute;inset:0;overflow:hidden;font:400 14px/1.45 var(--mono);letter-spacing:.02em;color:#3fd0d4;white-space:pre;
+  text-shadow:0 0 6px rgba(63,208,212,.55),0 0 20px rgba(63,208,212,.18)}
+.tl-log .gap{height:.7em}
+.tl-log .hi{color:#effdfd;text-shadow:0 0 8px rgba(239,253,253,.5)}
+.tl-log .dt{color:#effdfd}
+.tl-log .pr{color:#8fe9ec}
+.tl-log .cur{font-weight:400;animation:curBlink .5s steps(1) infinite}
+.s08e .pe-dusk{opacity:0;transition:opacity 1.2s ease}
+.s08e.st4 .pe-dusk{opacity:.62;transition:opacity 2.4s ease .6s}
+.s08e.st5 .pe-dusk{opacity:.4}
+
+/* revisão 20 · terminal mais escuro e sem rolagem; capa roda o terminal inteiro, Šag só o relógio quebrando */
+.gl-term::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.52);pointer-events:none}
+.gl-term .tl-screen{z-index:1}
+.s01 .gl-term{z-index:40}
+.s01.gl-termon .gl-term{display:block;animation:termOn .5s steps(1) both}
+.s01.gl-cut>*{visibility:hidden}
+.gl-term.short .tl-big{opacity:1;font:300 82px/1 var(--mono);letter-spacing:.02em;animation:none;place-items:center;align-content:center}
+.gl-term.short .tl-big i{font-style:normal;display:inline-block;color:#effdfd;transform:translate(-14px,-10px);opacity:.75}
+.gl-term.short .tl-big.try{animation:dateTry .12s steps(1) both}
+.gl-term.short .tl-big.bad{animation:dueJit .14s steps(1) both}
+@keyframes dateTry{0%{translate:-10px 0;clip-path:inset(0 0 48% 0)}50%{translate:8px 0;clip-path:inset(50% 0 0 0)}100%{translate:0 0;clip-path:none}}
+.tl-err{position:absolute;left:0;right:0;top:66%;text-align:center;font:500 34px var(--mono);letter-spacing:.14em;color:#effdfd;
+  text-shadow:0 0 10px rgba(239,253,253,.55);opacity:0}
+.gl-term.short.fatal .tl-err{opacity:1;animation:dueJit .18s steps(1) 3 both}
+.gl-term.short.fatal .tl-big{opacity:.45}
+.gl-term.short .tl-log{display:none}
+
+/* ---------- revisão 21 · último slide: como participar, em quatro passos ligados à ficha ---------- */
+.s12 .ins{top:190px;width:1100px}
+.s12 .due{top:200px}
+.ins .lead{margin-top:22px;font:400 28px/1.4 var(--sans);color:var(--g);opacity:0;transform:translateY(18px)}
+.s12.on .ins .lead{animation:insIn 1.3s var(--out) 1.1s both}
+.steps{position:absolute;left:96px;right:96px;top:440px;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:72px}
+.steps li{position:relative;padding-top:26px;border-top:1px solid var(--d);opacity:0;transform:translateY(18px);display:flex;flex-direction:column}
+.steps li::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--w)}
+.steps .n{font:400 16px var(--mono);letter-spacing:.14em;color:#5c5c5c}
+.steps b{margin-top:12px;font:600 32px/1.15 var(--sans);letter-spacing:-.015em;color:var(--w)}
+.steps p{margin-top:14px;font:400 21px/1.42 var(--sans);color:var(--g)}
+.steps i{margin-top:16px;font:400 14px var(--mono);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:#6f7271}
+.s12.on .steps li{animation:insIn 1.3s var(--out) calc(1.6s + var(--i)*.35s) both}
+.s12.on .steps li::before{animation:stepLine 1.2s var(--io) calc(2s + var(--i)*.35s) forwards}
+@keyframes stepLine{to{width:72px}}
+.s12.on .due{animation:fade 1.8s ease 3.4s both}
+.s12.on .case-n{animation:fade 1.6s ease 4s both}
+.steps p{font-size:23px}
+.steps mark{background:none;color:var(--w);font-weight:500;box-shadow:inset 0 -.42em 0 rgba(242,242,242,.14);padding:0 .08em}
+.s12 .due b{font-size:128px}
+.s12 .ins{width:800px}

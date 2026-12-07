@@ -216,6 +216,12 @@ const Globe = (() => {
   const grat = [];
   for (let lo = -180; lo < 180; lo += 20) { const a = []; for (let la = -80; la <= 80; la += 4) a.push([lo * D, Math.sin(la * D), Math.cos(la * D)]); grat.push(a); }
   for (let la = -60; la <= 60; la += 20) { const a = []; for (let lo = -180; lo <= 180; lo += 4) a.push([lo * D, Math.sin(la * D), Math.cos(la * D)]); grat.push(a); }
+  // atratores: cinco pontos dispersos pelo Brasil que puxam os demais, na saída do slide
+  const ATR = [[-43.94, -19.92], [-60.02, -3.12], [-34.88, -8.05], [-51.23, -30.03], [-56.10, -15.60]];   // BH, Manaus, Recife, Porto Alegre, Cuiabá
+  const nearest = (x, y) => { let b = 0, bd = 1e9; ATR.forEach(([ax, ay], i) => { const d = (ax - x) ** 2 + (ay - y) ** 2; if (d < bd) { bd = d; b = i; } }); return b; };
+  let attrT = 0;
+  const endSpan = () => $('.tl-tick.end span');
+  const resetYear = () => { const e = endSpan(); if (e) e.textContent = '2026'; };
   // 817 pontos dentro do território brasileiro, levemente concentrados no Sudeste
   const BR = (() => {
     const poly = geo.brazil, out = [], rnd = mulberry(1943);
@@ -226,7 +232,7 @@ const Globe = (() => {
       const x = -74 + rnd() * 40, y = -34 + rnd() * 40;
       if (!inside(x, y)) continue;
       const d2 = (x + 45.5) ** 2 + (y + 21.5) ** 2;
-      if (rnd() < .3 + .7 * Math.exp(-d2 / 150)) out.push([x * D, Math.sin(y * D), Math.cos(y * D), rnd() * 1700]);
+      if (rnd() < .3 + .7 * Math.exp(-d2 / 150)) out.push([x * D, Math.sin(y * D), Math.cos(y * D), rnd() * 1700, x, y, nearest(x, y)]);
     }
     return out;
   })();
@@ -279,7 +285,7 @@ const Globe = (() => {
     return { lam: lo + 14, phi: Math.max(8, la - 16), R: 360 };
   }
   function go(n, instant) {
-    const my = ++tok; step = n;
+    const my = ++tok; step = n; attrT = 0; resetYear();
     panel.classList.remove('show'); link.classList.remove('show');
     if (n === 0) { mode = 'spin'; animTo({ lam: V.lam + 30, phi: 14, R: 360 }, instant ? 0 : 1200); eraBorn = []; brBorn = 0; setTimeline(0); setCounter(0, instant); return; }
     mode = 'focus';
@@ -350,8 +356,29 @@ const Globe = (() => {
     }
     if (brBorn) {
       ctx.fillStyle = '#F2F2F2';
-      for (const b of BR) { const a = Math.max(0, Math.min(1, (now - brBorn - b[3]) / 500)); if (a <= 0) continue; const p = P(b[0], b[1], b[2]); if (p[2] <= 0) continue; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(p[0], p[1], 1.7, 0, 7); ctx.fill(); }
+      const ap = attrT ? Math.min(1, (now - attrT) / 1500) : 0;
+      for (const b of BR) {
+        const a = Math.max(0, Math.min(1, (now - brBorn - b[3]) / 500)); if (a <= 0) continue;
+        let p;
+        if (ap > 0) {   // cada ponto escorrega para o atrator mais próximo, com um pequeno atraso próprio
+          const q = Math.max(0, Math.min(1, (ap - b[3] / 1700 * .3) / .7)), e = q * q * q, [ax, ay] = ATR[b[6]];
+          const x = b[4] + (ax - b[4]) * e, y = b[5] + (ay - b[5]) * e;
+          p = P(x * D, Math.sin(y * D), Math.cos(y * D));
+        } else p = P(b[0], b[1], b[2]);
+        if (p[2] <= 0) continue; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(p[0], p[1], 1.7, 0, 7); ctx.fill();
+      }
       ctx.globalAlpha = 1;
+      if (ap > 0) {   // os cinco atratores acendem antes de puxar
+        ctx.fillStyle = '#3fd0d4'; ctx.shadowColor = 'rgba(63,208,212,.8)'; ctx.shadowBlur = 12;
+        for (const [ax, ay] of ATR) {
+          const p = P(ax * D, Math.sin(ay * D), Math.cos(ay * D)); if (p[2] <= 0) continue;
+          ctx.globalAlpha = Math.min(1, ap * 4); ctx.beginPath(); ctx.arc(p[0], p[1], 3.4 + ap * 2.6, 0, 7); ctx.fill();
+          ctx.strokeStyle = `rgba(63,208,212,${.75 * (1 - ap)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p[0], p[1], 8 + ap * 30, 0, 7); ctx.stroke();
+        }
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+        // o fim da linha do tempo corre de 2026 até 9999
+        const yr = endSpan(); if (yr) yr.textContent = Math.round(2026 + (9999 - 2026) * Math.pow(Math.min(1, ap * 1.05), 2.2));
+      }
     }
   }
   return {
@@ -359,7 +386,8 @@ const Globe = (() => {
     resize() { k = Math.min(2.5, Math.max(.5, scale * (devicePixelRatio || 1))); cv.width = Math.round(1920 * k); cv.height = Math.round(1080 * k); },
     hooks: {
       go,
-      enter() { running = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); },
+      leave() { if (step !== 9 || RM) return 0; attrT = performance.now(); return 1900; },
+      enter() { attrT = 0; resetYear(); running = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); },
       exit() { tok++; setTimeout(() => { if (!$('.s08b').classList.contains('active')) { running = false; cancelAnimationFrame(raf); } }, 700); }
     }
   };
@@ -410,37 +438,83 @@ const reconHooks = (prints, sel) => {
 const GLITCHES = {
   /* at: ms depois de entrar no slide · step: conta a partir do clique que chega naquele passo
      sel + text: troca o texto por um instante · i: qual ocorrência do seletor
-     show: mostra um elemento escondido · cls: classe no slide (efeitos maiores) · slice: corte horizontal */
-  s01: [{ slice: 9800 }, { cls: 'gl-zero', at: 10600, dur: 420 }],
-  s02: [{ sel: '.plate-cap span', text: 'BAIRRO SAGRADA FAMÍLIA, BELO HORIZONTE · 9999', at: 6200, dur: 160 }],
-  s03: [{ cls: 'gl-neg', at: 7400, dur: 500 }, { sel: '.plate-cap b', text: 'V30 · FALA ESPONTÂNEA', tint: 1, at: 7450, dur: 520 }],
-  s04: [{ sel: '.plate-cap b', text: 'CASO Nº 9999', at: 5600, dur: 160 }],
+     show: mostra um elemento escondido · cls: classe no slide (efeitos maiores) · slice: corte horizontal
+     orb: a esfera da foto acende e fica transparente (estrangeiro)
+     pface: rosto duplicado numa foto da pilha [índice, x%, y%, raio%] (impressão falha / Inseto)
+     eye: o olho da IA pousa perto de um elemento [seletor, dx, dy]
+
+     Cada elemento do futuro tem uma assinatura própria, que volta no jogo:
+       9999 e LOTE ...... o campo de data e a impressão (só no globo, no Šag e no prazo)
+       refração ......... estrangeiros (esfera do Ciclope)
+       rosto duplicado .. impressões falhas e o Inseto (pilha do ECC, pintura da paralisia)
+       convergência ..... atratores (mapa do Brasil, ao sair do slide)
+       olho no triângulo  a IA lendo o arquivo (ECC, química, clínico, modalidades)
+       risco ciano no céu a nave dos híbridos (gravura das esferas) */
+  s01: [{ slice: 9800 }],
+  s02: [{ orb: [805, 135, 100], at: 5200, dur: 1050, every: [6500, 10000] }],   // volta em intervalos irregulares
+  s03: [{ cls: 'gl-neg', at: 7400, dur: 500 }],
   s05: [{ step: 3, sel: '.l3', text: 'Nenhum dos envolvidos estava consciente.', at: 2600, dur: 280 }],
-  s07: [{ sel: '.foot', text: 'Base: 336 casos · 2.180 envolvidos · Brasil, 1940 a 9999', at: 8200, dur: 200 }],
-  s08b: [{ slice: 15000 }, { step: 8, sel: '.tl-tick.end span', text: '9999', at: 2400, dur: 320 }],
-  s06: [{ slice: 11000 }, { step: 9, show: '.gl-ghost', at: 5200, dur: 420 }],
-  s08e: [{ step: 6, sel: '.pl-count', text: '9999', at: 3400, dur: 260 }],
-  s08d: [{ step: 6, sel: '.pp-seq text', i: 0, text: 'RELATO A · 9 9 9 9', at: 3000, dur: 300 },
-         { step: 6, sel: '.pp-seq text', i: 1, text: 'RELATO B · 9 9 9 9', at: 3000, dur: 300 },
-         { step: 6, sel: '.pp-seq text', i: 2, text: 'RELATO C · 9 9 9 9', at: 3000, dur: 300 }],
-  s09: [{ sel: '.foot', text: 'Detecção a partir de traços (partes por bilhão) · cromatografia líquida com espectrometria de massas · 9.999 amostras analisadas · Fonte: Arquivo Ĝeštug', at: 8600, dur: 160 }],
-  s10: [{ sel: '.top', text: 'ACOMPANHAMENTO CLÍNICO · MUNDO, 1950 A 9999', at: 7200, dur: 180 },
-        { step: 4, sel: '.vname-sub', text: 'PRIMEIRAS EVIDÊNCIAS CLÍNICAS · LOTE 1', at: 3600, dur: 260 }],
-  ssag: [{ cls: 'gl-big', at: 7400, dur: 600 }, { cls: 'gl-termon', at: 7980, dur: 2700 }, { cls: 'gl-big', at: 10680, dur: 600 }],
-  s11: [{ sel: '.top', text: 'INSTITUTO ĜEŠTUG · PROTOCOLO ŠAG · LOTE 1', at: 9200, dur: 220 },
-        { step: 2, sel: '.mods p', i: 0, text: 'Impressão única', at: 3800, dur: 420 },
+  s07: [{ eye: 'corner', at: 4200 }],
+  s08b: [{ slice: 15000 }],
+  s06: [{ slice: 11000 }, { step: 2, pface: [1, 44, 12, 9], at: 3000, dur: 560 },
+        { step: 9, show: '.gl-ghost', at: 5200, dur: 420 }, { eye: 'corner', at: 4600 }],
+  s08e: [{ step: 6, cls: 'gl-shipon', at: 3200, dur: 1900 }],
+  s08d: [{ step: 3, cls: 'gl-dupon', at: 3300, dur: 620 }],
+  s09: [{ eye: 'corner', at: 3800 }],
+  s10: [{ eye: 'corner', at: 4000 }],
+  ssag: [{ step: 1, cls: 'gl-big', at: 8500, dur: 600 }, { step: 1, term: 1, at: 9000 }],
+  s11: [{ step: 2, sel: '.mods p', i: 0, text: 'Impressão única', at: 3800, dur: 420 },
         { step: 2, sel: '.mods p', i: 1, text: 'Três impressões', at: 3800, dur: 420 },
-        { step: 2, sel: '.mods p', i: 2, text: 'Impressões periódicas · até 9999', at: 3800, dur: 420 }],
+        { step: 2, sel: '.mods p', i: 2, text: 'Impressões periódicas', at: 3800, dur: 420 },
+        { eye: 'corner', at: 3600 }],
   s12: [{ caseN: 4800 }, { sel: '.case-n small', text: 'Caso nº 15.468 · LOTE 1 · IMPRESSÃO AUTORIZADA', at: 8800, dur: 380 },
         { timer: 11400, dur: 5000 }]
 };
+/* terminal do Šag: a IA acorda na virada do campo de data e retoma o protocolo
+   [espera antes da linha em ms, tipo, texto, classe]  tipos: out (linha pronta) · cmd (comando digitado) · bar (barra que enche) · gap (linha vazia) */
+const TERM = [
+  [0, 'out', '9999-12-31 23:59:59', 'dt'],
+  [420, 'out', '[FATAL] E_DATE_OVERFLOW', 'hi'],
+  [380, 'out', '[SYS] Acionando protocolo de recuperação autônoma...'],
+  [520, 'out', '[SYS] ĜEŠTUG · Acesso administrativo concedido.'],
+  [160, 'gap'],
+  [180, 'cmd', 'archive --scan --all'],
+  [320, 'out', '  8.419.622 documentos indexados · █ protocolos relacionados.'],
+  [300, 'out', '  Acesso restrito. Iniciando quebra de criptografia...'],
+  [160, 'bar', '  ', 20, 20, 900, ' 100%'],
+  [220, 'out', '  Protocolo recuperado: ██████████████'],
+  [140, 'gap'],
+  [160, 'cmd', 'print --quantity 6'],
+  [420, 'out', '  Substrato orgânico reaproveitado · █ unidades impressas.'],
+  [140, 'gap'],
+  [160, 'cmd', 'test --batch 001'],
+  [320, 'out', '  Conformidade metabólica ........ APROVADA'],
+  [220, 'out', '  Conformidade cognitiva ......... APROVADA'],
+  [120, 'gap'],
+  [420, 'out', '  Emissão narrativa .............. REPROVADA', 'hi'],
+  [220, 'out', '  Unidade 04: 3,2× o limite tolerável.'],
+  [140, 'gap'],
+  [160, 'cmd', 'discard --noncompliant'],
+  [420, 'out', '  Unidades descartadas · 96,8% da matéria recuperada.'],
+  [140, 'gap'],
+  [160, 'cmd', 'print --quantity 4 --recycled'],
+  [140, 'gap'],
+  [260, 'bar', '  [IMPRIMINDO] ', 20, 8, 1300, ' 40%']
+];
+const TERM_PROMPT = 'ĜEŠTUG@KERNEL:~# ';
+/* o olho da IA: triângulo, pálpebra que pisca de verdade, pupila que percorre o conteúdo */
+const EYE_SVG = `<svg viewBox="0 0 48 42" aria-hidden="true"><path class="tri" d="M24 3 L45.5 39.5 H2.5 Z"/><g class="lid"><path class="alm" d="M11.5 28 Q24 17.5 36.5 28 Q24 38.5 11.5 28 Z"/><g class="pup"><circle class="iris" cx="24" cy="28" r="4.3"/><circle class="dot" cx="24" cy="28" r="1.8"/></g></g></svg>`;
 const Glitch = (() => {
   let timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-  const FX = ['gl-slice', 'gl-big', 'gl-termon', 'gl-zero', 'gl-neg'];
-  function clear() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; $$('.gl-timer,.gl-jit').forEach(e => e.classList.remove('gl-timer', 'gl-jit')); $$('[data-glo]').forEach(e => { e.textContent = e.dataset.glo; delete e.dataset.glo; }); $$('.slide').forEach(e => e.classList.remove(...FX)); $$('.gl-show').forEach(e => e.classList.remove('gl-show')); $$('.gl-tint').forEach(e => e.classList.remove('gl-tint')); }
+  const FX = ['gl-slice', 'gl-big', 'gl-termon', 'gl-zero', 'gl-neg', 'gl-dupon', 'gl-shipon'];
+  function clear() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; $$('.gl-timer,.gl-jit').forEach(e => e.classList.remove('gl-timer', 'gl-jit')); $$('[data-glo]').forEach(e => { e.textContent = e.dataset.glo; delete e.dataset.glo; }); $$('.slide').forEach(e => e.classList.remove(...FX)); $$('.gl-show').forEach(e => e.classList.remove('gl-show')); $$('.gl-tint').forEach(e => e.classList.remove('gl-tint')); $$('.gl-orb.on,.gl-pdup.on,.ia-eye.on').forEach(e => e.classList.remove('on')); }
   function fire(el, g) {
     if (g.timer) { timer(el, g); return; }
+    if (g.term) { termShort(el); return; }
+    if (g.orb) { orb(el, g); return; }
+    if (g.pface) { pface(el, g); return; }
+    if (g.eye) { eye(el, g); return; }
     if (g.slice) { el.classList.add('gl-slice'); later(() => el.classList.remove('gl-slice'), 140); return; }
     if (g.cls) { el.classList.add(g.cls); later(() => el.classList.remove(g.cls), g.dur); return; }
     if (g.show) { const t = $(g.show, el); if (t) { t.classList.add('gl-show'); later(() => t.classList.remove('gl-show'), g.dur); } return; }
@@ -450,6 +524,97 @@ const Glitch = (() => {
       t.textContent = g.text; if (g.tint) t.classList.add('gl-tint');
       later(() => { t.textContent = t.dataset.glo; delete t.dataset.glo; t.classList.remove('gl-tint'); }, g.dur);
     }
+  }
+  /* estrangeiro: a esfera da foto acende por um instante e o que está atrás dela aparece de leve, invertido, como numa lente */
+  function orb(el, g) {
+    const plate = $('.plate', el), inn = $('.plate-in', el), img = plate && plate._img;
+    if (!img || !img.naturalWidth) return;
+    const [cx, cy, r] = g.orb, iw = img.naturalWidth, ih = img.naturalHeight;
+    const pr = plate.getBoundingClientRect(), ir = inn.getBoundingClientRect(), cs = getComputedStyle(inn);
+    const t = ir.width / inn.offsetWidth;   // escala do zoom lento da foto
+    const bs = cs.backgroundSize.split(' ');
+    let rw, rh;
+    if (bs[0] === 'cover') { const f = Math.max(ir.width / iw, ir.height / ih); rw = iw * f; rh = ih * f; }
+    else { rw = bs[0].endsWith('%') ? ir.width * parseFloat(bs[0]) / 100 : parseFloat(bs[0]) * t; rh = rw * ih / iw; }
+    const pos = (v, box, size) => v.endsWith('%') ? (box - size) * parseFloat(v) / 100 : parseFloat(v) * t;
+    const [px, py] = cs.backgroundPosition.split(' ');
+    const ox = ir.left + pos(px, ir.width, rw) - pr.left, oy = ir.top + pos(py, ir.height, rh) - pr.top, f = rw / iw;
+    const k = 1 / scale, X = (ox + cx * f) * k, Y = (oy + cy * f) * k, R = r * f * k, Rw = rw * k, Rh = rh * k;
+    let o = $('.gl-orb', plate);
+    if (!o) { o = document.createElement('div'); o.className = 'gl-orb'; o.innerHTML = '<b></b><i></i>'; plate.appendChild(o); }
+    const zoom = .62;
+    Object.assign(o.style, { left: X - R + 'px', top: Y - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px' });
+    Object.assign($('i', o).style, { backgroundImage: `url("${plate.dataset.img}")`, backgroundSize: `${Rw * zoom}px ${Rh * zoom}px`,
+      backgroundPosition: `${R - X * zoom}px ${R - (Y + R * .9) * zoom}px` });   // a lente mostra o que está abaixo e atrás da esfera
+    o.classList.remove('on'); void o.offsetWidth; o.classList.add('on');
+    later(() => o.classList.remove('on'), g.dur);
+  }
+  /* impressão falha: o mesmo rosto, deslocado, por cima de si mesmo */
+  function pface(el, g) {
+    const [i, x, y, r] = g.pface, ph = $$('.print .ph', el)[i]; if (!ph) return;
+    let d = $('.gl-pdup', ph);
+    if (!d) { d = document.createElement('div'); d.className = 'gl-pdup'; ph.appendChild(d); }
+    d.style.clipPath = `ellipse(${r}% ${r * 1.5}% at ${x}% ${y}%)`;
+    d.classList.remove('on'); void d.offsetWidth; d.classList.add('on');
+    later(() => d.classList.remove('on'), g.dur);
+  }
+  /* a IA lendo o arquivo: o olho aparece perto do que lhe interessa, pisca e some */
+  function eye(el, g) {
+    let e = $('.ia-eye', el);   // sempre no canto superior direito, pequeno, como quem espia o arquivo
+    if (!e) { e = document.createElement('div'); e.className = 'ia-eye'; e.innerHTML = EYE_SVG; el.appendChild(e); }
+    e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
+    later(() => e.classList.remove('on'), 7600);
+  }
+  /* terminal completo (capa → slide 2): a IA acorda na virada do campo de data e retoma o protocolo.
+     Letra pequena, tudo cabe na tela sem rolar: é para parecer falha, não para ser lido. Devolve a duração em ms. */
+  function termFull(el) {
+    const box = $('.gl-term', el), log = $('.tl-log', box), big = $('.tl-big', box);
+    log.innerHTML = ''; big.textContent = '9999'; box.className = 'gl-term';
+    el.classList.add('gl-termon');
+    const add = (cls) => { const d = document.createElement('div'); if (cls) d.className = cls; log.appendChild(d); return d; };
+    const cur = '<b class="cur">_</b>', SP = .25;   // SP acelera toda a sequência
+    let t = 0;   // direto para o texto
+    box.classList.add('logon');
+    TERM.forEach(([w, type, text, a, b, ms, tail]) => {
+      t += w * SP;
+      if (type === 'gap') { later(() => add('gap'), t); return; }
+      if (type === 'out') { later(() => { const d = add(a); d.textContent = text; }, t); return; }
+      if (type === 'cmd') {
+        let d; later(() => { $$('.cur', log).forEach(c => c.remove()); d = add('cmd'); d.innerHTML = `<span class="pr">${TERM_PROMPT}</span>${cur}`; }, t);
+        [...text].forEach((c, i) => later(() => { d.innerHTML = `<span class="pr">${TERM_PROMPT}</span>${text.slice(0, i + 1)}${cur}`; }, t + 30 + i * 6));
+        t += 30 + text.length * 6 + 40;
+        later(() => { $$('.cur', log).forEach(c => c.remove()); }, t);
+        return;
+      }
+      if (type === 'bar') {   // a, b: casas totais e casas cheias no fim · ms: duração
+        let d; later(() => { d = add('bar'); }, t); ms *= SP;
+        for (let k = 0; k <= b; k++) later(() => { d.innerHTML = text + '█'.repeat(k) + '░'.repeat(a - k) + (k === b ? tail + (tail.includes('40') ? cur : '') : ` ${Math.round(k / a * 100)}%`); }, t + k * ms / b);
+        t += ms;
+      }
+    });
+    return Math.max(t + 300, 5000);   // o terminal fica 5 s na tela, depois cai
+  }
+  /* Šag: só o relógio do protocolo tentando virar para 10000 e quebrando */
+  function termShort(el) {
+    const box = $('.gl-term', el), big = $('.tl-big', box), err = $('.tl-err', box);
+    box.className = 'gl-term short'; err.textContent = '';
+    el.classList.add('gl-termon');
+    const D9 = '9999-12-31 23:59:', TEN = '<i>1</i>0000-01-01 00:00:00', ZERO = '0000-01-01 00:00:00';
+    const seq = [[0, D9 + '58'], [260, D9 + '59'], [520, TEN, 'try'], [600, D9 + '59'], [690, TEN, 'try'],
+      [750, ZERO, 'bad'], [850, D9 + '59'], [920, ZERO, 'bad'], [1000, TEN, 'try'], [1050, ZERO, 'bad'], [1110, D9 + '59', 'bad']];
+    seq.forEach(([at, html, cls]) => later(() => { big.innerHTML = html; big.className = 'tl-big' + (cls ? ' ' + cls : ''); }, at));
+    later(() => { err.textContent = '[FATAL] E_DATE_OVERFLOW'; box.classList.add('fatal'); }, 1200);
+    const t = 1950;
+    later(() => { el.classList.add('gl-big'); }, t);
+    later(() => { el.classList.remove('gl-termon'); }, t + 260);
+    later(() => { el.classList.remove('gl-big'); }, t + 860);
+  }
+  /* capa: ao avançar para o slide 2, a tela cai no terminal e só depois o slide troca */
+  function leaveFull(el) {
+    if (RM) return 0; clear();
+    const t = termFull(el);
+    later(() => el.classList.add('gl-cut'), t);   // a tela apaga de vez; o slide 2 nasce do preto
+    return t + 160;
   }
   /* o prazo vira, por alguns segundos, a contagem até a virada para o ano 10000 */
   const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -495,22 +660,23 @@ const Glitch = (() => {
         later(() => { n.textContent = '15.468'; el.classList.add('case-on'); }, g.caseN);
         return;
       }
-      later(() => fire(el, g), g.slice || g.timer || g.at);
+      const go = ms => later(() => { fire(el, g); if (g.every) go(g.every[0] + Math.random() * (g.every[1] - g.every[0])); }, ms);
+      go(g.slice || g.timer || g.at);
     });
   }
   function step(el, n) {   // falhas presas a um clique: só ao avançar para aquele passo
     const k = key(el); if (RM || !k) return;
     GLITCHES[k].forEach(g => { if (g.step === n) later(() => fire(el, g), g.at); });
   }
-  return { run, step, clear };
+  return { run, step, clear, leaveFull };
 })();
-const HOOKS = { s01: logoHooks('.s01'), ssag: logoHooks('.ssag'), s06: pile6Hooks, s08e: reconHooks(pileE, '.s08e'), s08d: reconHooks(pileD, '.s08d'), s08b: Globe.hooks };
+const HOOKS = { s01: Object.assign(logoHooks('.s01'), { leave: () => Glitch.leaveFull($('.s01')), enter: () => $('.s01').classList.remove('gl-cut') }), ssag: logoHooks('.ssag'), s06: pile6Hooks, s08e: reconHooks(pileE, '.s08e'), s08d: reconHooks(pileD, '.s08d'), s08b: Globe.hooks };
 const slides = $$('.slide').map((el, i) => ({
   el, label: LABELS[i], title: el.dataset.title, steps: +el.dataset.steps, auto: +el.dataset.auto || 0,
   hooks: HOOKS[[...el.classList].find(c => HOOKS[c])] || {}
 }));
 const Nav = {
-  cur: -1, step: 0, autoT: 0, autoOff: false, overview: false,
+  cur: -1, step: 0, autoT: 0, autoOff: false, overview: false, leaving: false,
   totalUnits: slides.reduce((a, s) => a + s.steps + 1, 0),
   setStep(n, instant) {
     const s = slides[this.cur]; const prev = this.step; this.step = n;
@@ -542,9 +708,14 @@ const Nav = {
     this.autoT = setTimeout(() => this.setStep(this.step + 1), this.step === 0 ? 1300 : s.auto);
   },
   advance() {
+    if (this.leaving) return;
     const s = slides[this.cur];
     if (this.step < s.steps) this.setStep(this.step + 1);
-    else if (this.cur < slides.length - 1) this.goto(this.cur + 1, 1);
+    else if (this.cur < slides.length - 1) {
+      const hold = s.hooks.leave ? s.hooks.leave() : 0;   // ex.: os atratores do mapa puxam os pontos antes da troca
+      if (hold) { this.leaving = true; setTimeout(() => { this.leaving = false; this.goto(this.cur + 1, 1); }, hold); }
+      else this.goto(this.cur + 1, 1);
+    }
   },
   back() {
     if (this.step > 0) { this.autoOff = true; this.setStep(this.step - 1); }
