@@ -4,3 +4,7 @@ desktop.ini
 .DS_Store
 ~$*
 *.tmp
+
+# Backups locais
+*.bak-*
+assets/15-inseto-v1.mp4

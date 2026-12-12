@@ -563,7 +563,7 @@ ul{list-style:none}
 .erc-k{font:400 14px var(--mono);letter-spacing:.28em;color:var(--g)}
 .erc-name{margin-top:22px;font:800 210px/.86 var(--sans);letter-spacing:-.05em}
 .erc-full{margin-top:18px;font:500 40px/1.15 var(--sans);letter-spacing:-.015em}
-.erc-crit{margin:52px 0 0;padding:0;list-style:none;display:grid;gap:20px;opacity:1!important;transform:none!important}
+.erc-crit{margin:46px 0 0;padding:0;list-style:none;display:grid;gap:22px;opacity:1!important;transform:none!important}
 .erc-crit li{display:flex;gap:22px;align-items:baseline;font:400 25px/1.3 var(--sans);color:var(--g);opacity:0;transform:translateY(16px);transition:opacity .4s ease,transform .4s ease}
 .erc-crit li span{font:400 15px var(--mono);letter-spacing:.14em;color:#5c5c5c}
 .erc-crit li:last-child{color:var(--w)}
@@ -826,3 +826,57 @@ ul{list-style:none}
 .steps mark{background:none;color:var(--w);font-weight:500;box-shadow:inset 0 -.42em 0 rgba(242,242,242,.14);padding:0 .08em}
 .s12 .due b{font-size:128px}
 .s12 .ins{width:800px}
+
+/* critérios do ECC: nome técnico + definição */
+.erc-crit li div{display:grid;gap:5px}
+.erc-crit li b{font:500 26px/1.2 var(--sans);color:var(--w);letter-spacing:-.005em}
+.erc-crit li small{font:400 19px/1.35 var(--sans);color:var(--g)}
+.erc-crit li.gl-ghost b{color:var(--term)}
+
+/* o Inseto: invasão de tela inteira no último clique */
+#bug{position:fixed;inset:0;z-index:9000;background:#000;display:none;pointer-events:none}
+#bug.on{display:block}
+#bug video{width:100%;height:100%;object-fit:contain;display:block}
+#bugSys{position:fixed;left:96px;bottom:110px;z-index:9001;font:400 16px var(--mono);letter-spacing:.16em;color:var(--term);opacity:0;pointer-events:none}
+#bugSys.on{opacity:1}
+.s12.bug-pre{animation:bugShake .08s steps(2) 8}
+@keyframes bugShake{0%{transform:translate(7px,-2px);filter:drop-shadow(-5px 0 rgba(255,0,70,.55)) drop-shadow(5px 0 rgba(0,240,230,.55)) contrast(1.4)}50%{transform:translate(-9px,3px);filter:drop-shadow(5px 0 rgba(255,0,70,.55)) drop-shadow(-5px 0 rgba(0,240,230,.55))}100%{transform:none;filter:none}}
+
+/* quebra de TV sobre o terminal (capa): mais sutil que a do Inseto */
+.gl-term .tvfx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;display:none}
+.gl-term .tl-screen{animation:tvFlick 2.3s steps(1) infinite}
+@keyframes tvFlick{0%,100%{opacity:1}31%{opacity:.9}33%{opacity:1}72%{opacity:.94}73%{opacity:1}}
+.gl-term.tvj .tl-screen{animation:tvTear .15s steps(1) both}
+@keyframes tvTear{0%{clip-path:inset(0 0 57% 0);translate:-13px 0;filter:drop-shadow(-3px 0 rgba(255,0,70,.5)) drop-shadow(3px 0 rgba(0,240,230,.5))}33%{clip-path:inset(41% 0 31% 0);translate:17px 0}66%{clip-path:inset(73% 0 0 0);translate:-6px 0}100%{clip-path:none;translate:0 0;filter:none}}
+.gl-term.tvr{filter:drop-shadow(-4px 0 rgba(255,0,70,.45)) drop-shadow(4px 0 rgba(0,240,230,.45)) contrast(1.25)}
+.gl-term.tvv .tl-screen{translate:0 22px}
+.s01.gl-termon .gl-term.tvoff{animation:tvOff .2s ease-in both}
+@keyframes tvOff{0%{transform:none;filter:brightness(1)}60%{transform:scaleY(.015);filter:brightness(3)}100%{transform:scale(0,.008);filter:brightness(4)}}
+
+/* o bug final da capa: a capa some por baixo e o terminal se despedaça antes do preto */
+.s01.tvbreak>:not(.gl-term){visibility:hidden}
+.s01.gl-termon .gl-term.tvbug{animation:tvBug .52s steps(1) both}
+.gl-term.tvbug .tl-screen{animation:tvBugTear .52s steps(1) both}
+@keyframes tvBug{
+0%{transform:translate(-30px,0);filter:drop-shadow(-9px 0 rgba(255,0,70,.7)) drop-shadow(9px 0 rgba(0,240,230,.7)) contrast(1.6)}
+10%{transform:translate(42px,-14px);filter:brightness(2.2) contrast(1.8)}
+18%{transform:translate(-12px,26px) skewX(-6deg);filter:drop-shadow(14px 0 rgba(255,0,70,.75)) drop-shadow(-14px 0 rgba(0,240,230,.75))}
+26%{transform:none;filter:invert(1) contrast(1.4)}
+32%{transform:translate(60px,0);filter:drop-shadow(-18px 0 rgba(255,0,70,.8)) drop-shadow(18px 0 rgba(0,240,230,.8)) brightness(1.6)}
+42%{transform:translate(-48px,-30px) scaleY(1.08);filter:contrast(2) brightness(.7)}
+52%{transform:translate(10px,40px);filter:brightness(2.6)}
+60%{transform:translate(-70px,0) skewX(8deg);filter:drop-shadow(22px 0 rgba(255,0,70,.85)) drop-shadow(-22px 0 rgba(0,240,230,.85))}
+70%{transform:scaleY(.35);filter:brightness(3)}
+80%{transform:translate(30px,0) scaleY(.12);filter:brightness(3.4)}
+90%{transform:scaleY(.03);filter:brightness(4)}
+100%{transform:scaleY(0);filter:brightness(4)}}
+@keyframes tvBugTear{
+0%{clip-path:inset(0 0 62% 0);translate:-40px 0}
+12%{clip-path:inset(30% 0 41% 0);translate:55px 0}
+24%{clip-path:inset(58% 0 12% 0);translate:-25px 0}
+36%{clip-path:inset(10% 0 70% 0);translate:80px 0}
+48%{clip-path:inset(44% 0 30% 0);translate:-90px 0}
+60%{clip-path:inset(75% 0 0 0);translate:35px 0}
+72%{clip-path:inset(20% 0 55% 0);translate:-60px 0}
+86%{clip-path:inset(46% 0 46% 0);translate:0 0}
+100%{clip-path:inset(50% 0 50% 0)}}

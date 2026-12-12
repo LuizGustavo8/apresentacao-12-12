@@ -508,7 +508,7 @@ const Glitch = (() => {
   let timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const FX = ['gl-slice', 'gl-big', 'gl-termon', 'gl-zero', 'gl-neg', 'gl-dupon', 'gl-shipon'];
-  function clear() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; $$('.gl-timer,.gl-jit').forEach(e => e.classList.remove('gl-timer', 'gl-jit')); $$('[data-glo]').forEach(e => { e.textContent = e.dataset.glo; delete e.dataset.glo; }); $$('.slide').forEach(e => e.classList.remove(...FX)); $$('.gl-show').forEach(e => e.classList.remove('gl-show')); $$('.gl-tint').forEach(e => e.classList.remove('gl-tint')); $$('.gl-orb.on,.gl-pdup.on,.ia-eye.on').forEach(e => e.classList.remove('on')); }
+  function clear() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; tvfxStop(); $$('.tvbreak').forEach(e => e.classList.remove('tvbreak')); $$('.gl-timer,.gl-jit').forEach(e => e.classList.remove('gl-timer', 'gl-jit')); $$('[data-glo]').forEach(e => { e.textContent = e.dataset.glo; delete e.dataset.glo; }); $$('.slide').forEach(e => e.classList.remove(...FX)); $$('.gl-show').forEach(e => e.classList.remove('gl-show')); $$('.gl-tint').forEach(e => e.classList.remove('gl-tint')); $$('.gl-orb.on,.gl-pdup.on,.ia-eye.on').forEach(e => e.classList.remove('on')); }
   function fire(el, g) {
     if (g.timer) { timer(el, g); return; }
     if (g.term) { termShort(el); return; }
@@ -609,10 +609,53 @@ const Glitch = (() => {
     later(() => { el.classList.remove('gl-termon'); }, t + 260);
     later(() => { el.classList.remove('gl-big'); }, t + 860);
   }
+  /* quebra de TV sobre o terminal: chiado, faixa rolando, linhas caindo e rasgos que aumentam até o fim */
+  function tvfx(box, dur, k = 1) {
+    let cv = $('.tvfx', box);
+    if (!cv) { cv = document.createElement('canvas'); cv.className = 'tvfx'; cv.width = 480; cv.height = 270; box.appendChild(cv); }
+    cv.style.display = 'block';
+    const ctx = cv.getContext('2d'), nz = ctx.createImageData(480, 270), t0 = performance.now();
+    let last = 0; box._fx = 1;
+    const draw = now => {
+      if (!box._fx) return;
+      if (now - last > 50) {
+        last = now;
+        const B = box._boost || 1, e = Math.min(1, (now - t0) / dur), d = nz.data, a = Math.min(200, (16 + 22 * e) * k * B);
+        for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() < .5 ? a : 0; }
+        ctx.putImageData(nz, 0, 0);
+        const y = ((now - t0) / 12) % 330 - 30;
+        ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(0, y, 480, 24);
+        ctx.fillStyle = 'rgba(200,255,250,.06)'; ctx.fillRect(0, y + 24, 480, 3);
+        if (B > 1) {   // no bug final: faixas grossas de estática e de preto
+          for (let j = 0; j < 9; j++) { const r = Math.random(); ctx.fillStyle = r < .45 ? 'rgba(0,0,0,.9)' : r < .8 ? 'rgba(220,230,230,.35)' : 'rgba(63,208,212,.45)'; ctx.fillRect(0, Math.random() * 270, 480, 4 + Math.random() * 34); }
+        }
+        if (Math.random() < .3 + e * .5) {
+          const n = 1 + (Math.random() * 4 * e | 0);
+          for (let j = 0; j < n; j++) { ctx.fillStyle = Math.random() < .65 ? 'rgba(0,0,0,.75)' : 'rgba(180,255,250,.28)'; ctx.fillRect(0, Math.random() * 270, 480, 1 + Math.random() * 3 * (1 + e)); }
+        }
+      }
+      box._fx = requestAnimationFrame(draw);
+    };
+    box._fx = requestAnimationFrame(draw);
+    const kinds = ['tvj', 'tvr', 'tvj', 'tvv', 'tvj', 'tvr', 'tvj', 'tvj'];
+    kinds.forEach((c, i) => {
+      const at = dur * (0.1 + 0.82 * Math.pow(i / (kinds.length - 1), 0.75)) + (Math.random() - .5) * 140;
+      later(() => { box.classList.add(c); later(() => box.classList.remove(c), c === 'tvr' ? 120 : c === 'tvv' ? 90 : 150); }, at);
+    });
+  }
+  function tvfxStop() {
+    $$('.gl-term').forEach(b => {
+      if (b._fx) { cancelAnimationFrame(b._fx); b._fx = 0; }
+      b.classList.remove('tvj', 'tvr', 'tvv', 'tvoff', 'tvbug'); b._boost = 0;
+      const c = $('.tvfx', b); if (c) c.style.display = 'none';
+    });
+  }
   /* capa: ao avançar para o slide 2, a tela cai no terminal e só depois o slide troca */
   function leaveFull(el) {
     if (RM) return 0; clear();
-    const t = termFull(el);
+    const t = termFull(el), box = $('.gl-term', el);
+    tvfx(box, t);
+    later(() => { el.classList.add('tvbreak'); box.classList.add('tvbug'); box._boost = 5; }, t - 520);   // o bug final
     later(() => el.classList.add('gl-cut'), t);   // a tela apaga de vez; o slide 2 nasce do preto
     return t + 160;
   }
@@ -670,7 +713,39 @@ const Glitch = (() => {
   }
   return { run, step, clear, leaveFull };
 })();
-const HOOKS = { s01: Object.assign(logoHooks('.s01'), { leave: () => Glitch.leaveFull($('.s01')), enter: () => $('.s01').classList.remove('gl-cut') }), ssag: logoHooks('.ssag'), s06: pile6Hooks, s08e: reconHooks(pileE, '.s08e'), s08d: reconHooks(pileD, '.s08d'), s08b: Globe.hooks };
+/* ------------------------------------------------------------------ o Inseto
+   O último clique do slide final: a tela começa a falhar, o Inseto invade por três segundos
+   e a IA corta a transmissão. Só ao avançar; voltar ou sair do slide interrompe tudo. */
+const Bug = (() => {
+  const box = $('#bug'), v = box && $('video', box), sys = $('#bugSys');
+  let ts = [], done = true;
+  const at = (fn, ms) => ts.push(setTimeout(fn, ms));
+  function stop() {
+    ts.forEach(clearTimeout); ts = []; done = true;
+    if (!box) return;
+    box.classList.remove('on'); sys.classList.remove('on');
+    try { v.pause(); v.currentTime = 0; } catch (e) {}
+    $$('.s12').forEach(e => e.classList.remove('bug-pre', 'gl-slice'));
+  }
+  function play(el) {
+    if (!box) return;
+    stop(); Glitch.clear(); done = false;
+    // o vídeo já começa com o próprio slide e o quebra: a troca é imperceptível
+    box.classList.add('on'); v.currentTime = 0; v.muted = false;
+    const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
+    const finish = () => {
+      if (done) return; done = true;
+      box.classList.remove('on'); v.pause();
+      sys.classList.add('on');
+      setTimeout(() => sys.classList.remove('on'), 1900);
+    };
+    v.onended = finish;
+    at(finish, 17500);   // garantia, se o vídeo não terminar sozinho
+  }
+  return { play, stop };
+})();
+const HOOKS = { s01: Object.assign(logoHooks('.s01'), { leave: () => Glitch.leaveFull($('.s01')), enter: () => $('.s01').classList.remove('gl-cut') }), ssag: logoHooks('.ssag'), s06: pile6Hooks, s08e: reconHooks(pileE, '.s08e'), s08d: reconHooks(pileD, '.s08d'), s08b: Globe.hooks,
+  s12: { go(n, instant) { if (n === 1 && !instant) Bug.play($('.s12')); else if (n === 0) Bug.stop(); }, exit() { Bug.stop(); } } };
 const slides = $$('.slide').map((el, i) => ({
   el, label: LABELS[i], title: el.dataset.title, steps: +el.dataset.steps, auto: +el.dataset.auto || 0,
   hooks: HOOKS[[...el.classList].find(c => HOOKS[c])] || {}
